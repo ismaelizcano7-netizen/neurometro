@@ -1709,6 +1709,8 @@ window.NM_EXP = {
   /* ---------- encuadre ---------- */
   let anim = null;
   function aplicarVista() {
+    // Si una medida llegó a 0 (pestaña oculta o carga sin maquetar), la vista no puede quedar en NaN o Infinity.
+    if (![vista.x, vista.y, vista.w, vista.h].every(Number.isFinite) || vista.w <= 0 || vista.h <= 0) vista = { x: 0, y: 4, w: 1680, h: 892 };
     svg.setAttribute('viewBox', `${vista.x.toFixed(1)} ${vista.y.toFixed(1)} ${vista.w.toFixed(1)} ${vista.h.toFixed(1)}`);
   }
   function areaVisible() {
@@ -1729,7 +1731,7 @@ window.NM_EXP = {
   }
   function irA(caja, opciones = {}) {
     const { r, v } = areaVisible();
-    if (!r.width) return;
+    if (!r.width || !r.height || v.w <= 0 || v.h <= 0) return;
     const margen = opciones.margen != null ? opciones.margen : 40;
     const bw = caja.w + margen * 2, bh = caja.h + margen * 2;
     let s = Math.min(v.w / bw, v.h / bh);
@@ -1746,7 +1748,9 @@ window.NM_EXP = {
   }
   function animarA(dest, inmediato) {
     if (anim) cancelAnimationFrame(anim);
-    if (inmediato || movimientoReducido()) { vista = dest; aplicarVista(); return; }
+    const roto = ![vista.x, vista.y, vista.w, vista.h].every(Number.isFinite);
+    if (inmediato || roto || movimientoReducido()) { vista = dest; aplicarVista(); return; }
+    if (![dest.x, dest.y, dest.w, dest.h].every(Number.isFinite) || dest.w <= 0 || dest.h <= 0) return;
     const ini = Object.assign({}, vista);
     const t0 = performance.now(), dur = 420;
     const paso = (t) => {
